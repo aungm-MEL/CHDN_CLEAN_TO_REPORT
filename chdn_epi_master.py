@@ -125,6 +125,19 @@ def normalize_text(value) -> str:
     return " ".join(str(value).split())
 
 
+def get_template_year_column(df: pd.DataFrame, sheet_name: str) -> str:
+    """Find the year column while preserving the template's original header."""
+    matches = [
+        column for column in df.columns
+        if isinstance(column, str) and column.strip().lower() in {"year", "period"}
+    ]
+    if len(matches) != 1:
+        raise ValueError(
+            f"{sheet_name} template must have exactly one Year or Period column; found {matches}"
+        )
+    return matches[0]
+
+
 def get_period(date) -> str | None:
     """Convert date to period format (Q1_2025, etc.) using custom quarter cutoffs:
     Q1: Dec 21 (prev year) - Mar 20
@@ -1265,6 +1278,7 @@ def step_add_multi_year_indicators() -> None:
 
     print(f"Using indicators template sheet: {indicators_sheet} from {indicators_source.name}")
     template_df = pd.read_excel(indicators_source, sheet_name=indicators_sheet, engine="openpyxl")
+    year_column = get_template_year_column(template_df, indicators_sheet)
 
     print(f"EPI-Child-long shape: {child_df.shape}")
     print(f"Td shape: {td_df.shape}")
@@ -1345,7 +1359,7 @@ def step_add_multi_year_indicators() -> None:
 
         quarters = ["Q1", "Q2", "Q3", "Q4"]
 
-        penta3_u1_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "Penta3 under 1-yr-old")].index
+        penta3_u1_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "Penta3 under 1-yr-old")].index
         if len(penta3_u1_indices) > 0:
             penta3_u1_idx = penta3_u1_indices[0]
             penta3_df = chdn_year[chdn_year["vaccine_dose"] == "Penta3"].copy()
@@ -1358,7 +1372,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[penta3_u1_idx, f"{quarter} U1 Male"] = u1_male
                     indicators_df.loc[penta3_u1_idx, f"{quarter} U1 Female"] = u1_female
 
-        penta3_u5_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "Penta3 under 5-yr-old")].index
+        penta3_u5_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "Penta3 under 5-yr-old")].index
         if len(penta3_u5_indices) > 0:
             penta3_u5_idx = penta3_u5_indices[0]
             penta3_df = chdn_year[chdn_year["vaccine_dose"] == "Penta3"].copy()
@@ -1376,7 +1390,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[penta3_u5_idx, f"{quarter} 1-5 Male "] = u5_male
                     indicators_df.loc[penta3_u5_idx, f"{quarter} 1-5 Female"] = u5_female
 
-        mmr1_u1_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "MMR1 under 1-yr-old")].index
+        mmr1_u1_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "MMR1 under 1-yr-old")].index
         if len(mmr1_u1_indices) > 0:
             mmr1_u1_idx = mmr1_u1_indices[0]
             mmr1_df = chdn_year[chdn_year["vaccine_dose"] == "MMR1"].copy()
@@ -1389,7 +1403,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[mmr1_u1_idx, f"{quarter} U1 Male"] = u1_male
                     indicators_df.loc[mmr1_u1_idx, f"{quarter} U1 Female"] = u1_female
 
-        mmr1_u5_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "MMR1 under 5-yr-old")].index
+        mmr1_u5_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "MMR1 under 5-yr-old")].index
         if len(mmr1_u5_indices) > 0:
             mmr1_u5_idx = mmr1_u5_indices[0]
             mmr1_df = chdn_year[chdn_year["vaccine_dose"] == "MMR1"].copy()
@@ -1407,7 +1421,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[mmr1_u5_idx, f"{quarter} 1-5 Male "] = u5_male
                     indicators_df.loc[mmr1_u5_idx, f"{quarter} 1-5 Female"] = u5_female
 
-        mmr2_u5_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "MMR2 under 5-yr-old")].index
+        mmr2_u5_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "MMR2 under 5-yr-old")].index
         if len(mmr2_u5_indices) > 0:
             mmr2_u5_idx = mmr2_u5_indices[0]
             mmr2_df = chdn_year[chdn_year["vaccine_dose"] == "MMR2"].copy()
@@ -1425,7 +1439,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[mmr2_u5_idx, f"{quarter} 1-5 Male "] = u5_male
                     indicators_df.loc[mmr2_u5_idx, f"{quarter} 1-5 Female"] = u5_female
 
-        penta1_u5_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "Penta1 under 5-yr-old")].index
+        penta1_u5_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "Penta1 under 5-yr-old")].index
         if len(penta1_u5_indices) > 0:
             penta1_u5_idx = penta1_u5_indices[0]
             penta1_df = chdn_year[chdn_year["vaccine_dose"] == "Penta1"].copy()
@@ -1443,7 +1457,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[penta1_u5_idx, f"{quarter} 1-5 Male "] = u5_male
                     indicators_df.loc[penta1_u5_idx, f"{quarter} 1-5 Female"] = u5_female
 
-        atleast_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"].str.strip() == "At least one dose under 5-yr-old")].index
+        atleast_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"].str.strip() == "At least one dose under 5-yr-old")].index
         if len(atleast_indices) > 0:
             atleast_idx = atleast_indices[0]
             atleast_df = chdn_year[chdn_year["vaccine_dose"].notna()].copy()
@@ -1461,7 +1475,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[atleast_idx, f"{quarter} 1-5 Male "] = u5_male
                     indicators_df.loc[atleast_idx, f"{quarter} 1-5 Female"] = u5_female
 
-        full_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "Full dose under 5-yr-old")].index
+        full_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "Full dose under 5-yr-old")].index
         if len(full_indices) > 0:
             full_idx = full_indices[0]
             completion_df = chdn_year[(chdn_year["completion_year"] == year) & chdn_year["completion_quarter"].notna()].copy()
@@ -1479,7 +1493,7 @@ def step_add_multi_year_indicators() -> None:
                     indicators_df.loc[full_idx, f"{quarter} 1-5 Male "] = one5_male
                     indicators_df.loc[full_idx, f"{quarter} 1-5 Female"] = one5_female
 
-        td_alod_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "Td ALOD")].index
+        td_alod_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "Td ALOD")].index
         if len(td_alod_indices) > 0:
             td_alod_idx = td_alod_indices[0]
             if len(td_chdn_year) > 0:
@@ -1488,7 +1502,7 @@ def step_add_multi_year_indicators() -> None:
                     td_alod_count = quarter_data["Pregnance_code"].nunique()
                     indicators_df.loc[td_alod_idx, f"{quarter} 1-5 Female"] = td_alod_count
 
-        td2_indices = indicators_df[(indicators_df["Period"] == year) & (indicators_df["indicator"] == "Td Two Doses")].index
+        td2_indices = indicators_df[(indicators_df[year_column] == year) & (indicators_df["indicator"] == "Td Two Doses")].index
         if len(td2_indices) > 0:
             td2_idx = td2_indices[0]
             td2_df = td_chdn_year[td_chdn_year["Doses"] == "Td2"].copy()
@@ -1562,6 +1576,7 @@ def step_add_multi_year_td_alod() -> None:
         print("  No Td_ALOD template found, skipping")
         return
     template_df = pd.read_excel(td_alod_source, sheet_name=td_alod_sheet, engine="openpyxl")
+    year_column = get_template_year_column(template_df, td_alod_sheet)
 
     td_df = pd.read_excel(OUTPUT_FILE, sheet_name="Td")
     chdn_td = td_df[td_df["source"] == "CHDN"].copy()
@@ -1582,10 +1597,10 @@ def step_add_multi_year_td_alod() -> None:
         by_clinic = month_df.groupby("Session Point")["Pregnance_code"].nunique().reset_index(name="count")
         return int(by_clinic["count"].sum())
 
-    years_to_process = sorted(pd.to_numeric(td_alod_df["Period"], errors="coerce").dropna().astype(int).unique())
+    years_to_process = sorted(pd.to_numeric(td_alod_df[year_column], errors="coerce").dropna().astype(int).unique())
     for year in years_to_process:
         chdn_year = chdn_td[chdn_td["year"] == year].copy()
-        year_row_idx = td_alod_df[pd.to_numeric(td_alod_df["Period"], errors="coerce") == year].index
+        year_row_idx = td_alod_df[pd.to_numeric(td_alod_df[year_column], errors="coerce") == year].index
         if len(year_row_idx) == 0:
             continue
 
@@ -1646,6 +1661,7 @@ def step_add_multi_year_alod_cummu() -> None:
         template_data.append(row)
     wb_template.close()
     template_df = pd.DataFrame(template_data[1:], columns=template_data[0])
+    year_column = get_template_year_column(template_df, alod_cummu_sheet)
 
     print(f"EPI-Child-long shape: {child_df.shape}")
     print(f"Template shape: {template_df.shape}")
@@ -1715,7 +1731,7 @@ def step_add_multi_year_alod_cummu() -> None:
         }
 
     print("\nCalculating ALOD achievements by year...")
-    years_to_process = sorted(pd.to_numeric(template_df["Period"], errors="coerce").dropna().astype(int).unique())
+    years_to_process = sorted(pd.to_numeric(template_df[year_column], errors="coerce").dropna().astype(int).unique())
     results = []
     for year in years_to_process:
         result = calculate_alod_for_year(chdn_child, year, set(range(1, 13)), "Annual")
@@ -1725,7 +1741,7 @@ def step_add_multi_year_alod_cummu() -> None:
     print(f"\nCreating ALOD_cummu sheet with {len(template_df)} rows...")
     alod_cummu_list = []
     for _, row in template_df.iterrows():
-        year_val = pd.to_numeric(row["Period"], errors="coerce")
+        year_val = pd.to_numeric(row[year_column], errors="coerce")
         if pd.isna(year_val):
             alod_cummu_list.append(row.copy())
             continue
@@ -1827,6 +1843,7 @@ def step_add_multi_year_idp() -> None:
         print("No IDP template sheet found. Skipping Step 11.")
         return
     template_df = pd.read_excel(idp_source, sheet_name=idp_sheet, engine="openpyxl")
+    year_column = get_template_year_column(template_df, idp_sheet)
 
     print(f"EPI-Child-long shape: {child_df.shape}")
     print(f"Template shape: {template_df.shape}")
@@ -1838,7 +1855,7 @@ def step_add_multi_year_idp() -> None:
     child_df["age_at_dose_num"] = pd.to_numeric(child_df["age_at_dose"], errors="coerce")
 
     print("\nProcessing years from template...")
-    years_to_process = template_df["Period "].unique()
+    years_to_process = template_df[year_column].unique()
     print(f"Years in template: {sorted(years_to_process)}")
 
     output_rows = []
@@ -1873,19 +1890,19 @@ def step_add_multi_year_idp() -> None:
             )
             results.append(row_counts)
 
-        template_year_rows = template_df[template_df["Period "] == year]
+        template_year_rows = template_df[template_df[year_column] == year]
         if len(template_year_rows) > 0:
             base_row = template_year_rows.iloc[0].to_dict()
         else:
             base_row = {
-                "Period ": year,
+                year_column: year,
                 "Organization ": "CHDN",
                 "Project Name": "REACH_KK",
                 "indicator": "Penta1 under 5-yr-old",
             }
 
         output_row = base_row.copy()
-        output_row.setdefault("Period ", year)
+        output_row.setdefault(year_column, year)
         output_row.setdefault("Organization ", "CHDN")
         output_row.setdefault("Project Name", "REACH_KK")
         output_row.setdefault("indicator", base_row.get("indicator", "Penta1 under 5-yr-old"))
@@ -1910,6 +1927,7 @@ def step_add_multi_year_idp() -> None:
         raise ValueError("IDP template contains duplicate column names after trimming whitespace")
     quarterly_df = out_df.copy()
     quarterly_df.columns = normalized_columns
+    quarterly_df.rename(columns={year_column.strip(): "Period"}, inplace=True)
     metadata_columns = ["Period", "Organization", "Project Name", "indicator"]
     count_columns = ["IDP Male", "IDP Female", "non-IDP Male", "non-IDP Female"]
     required_columns = metadata_columns + [
@@ -1967,7 +1985,8 @@ def step_add_multi_year_td2_indicator() -> None:
         print("No Td2_indicator template sheet found. Skipping Step 12.")
         return
     template_df = pd.read_excel(td2_source, sheet_name=td2_sheet, engine="openpyxl")
-    years_to_process = sorted(template_df["Period"].unique())
+    year_column = get_template_year_column(template_df, td2_sheet)
+    years_to_process = sorted(template_df[year_column].unique())
     print(f"   Years in template: {years_to_process}")
 
     print("\n2. Reading Td sheet from CHDN dataset_long.xlsx...")
@@ -2033,12 +2052,12 @@ def step_add_multi_year_td2_indicator() -> None:
     indicator_rows = []
     for result in yearly_results:
         year = result["year"]
-        template_year = template_df[template_df["Period"] == year]
+        template_year = template_df[template_df[year_column] == year]
         if len(template_year) > 0:
             row = template_year.iloc[0].to_dict()
         else:
             row = {
-                "Period": year,
+                year_column: year,
                 "Organization ": "CHDN",
                 "Project Name": "REACH-KK",
                 "Indicators ": "Td Two Doses",
